@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Permohonan Berjaya | Muafakat MARA{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <div class="card shadow-sm border-0 rounded-4 p-5">
+                <div class="mb-4">
+                    <i class="bi bi-check-circle-fill text-success" style="font-size: 5rem;"></i>
+                </div>
+                <h2 class="fw-bold mb-3">Permohonan Berjaya Dihantar!</h2>
+                <p class="text-muted mb-4 lead">
+                    Terima kasih kerana mendaftar dengan Muafakat MARA. Permohonan anda telah diterima dan sedang diproses.
+                </p>
+                <p class="text-muted mb-5">
+                    Sila semak emel anda untuk pengesahan dan arahan selanjutnya mengenai tetapan kata laluan akaun anda.
+                </p>
+                
+                <div class="d-grid gap-2 col-md-6 mx-auto">
+                    <a href="{% url 'membership:daftar_home' %}" class="btn btn-primary btn-lg rounded-pill">
+                        Kembali ke Halaman Utama
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

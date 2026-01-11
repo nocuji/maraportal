@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Pilihan Kategori Keahlian{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center">
+            <h2 class="mb-5 fw-bold">Sila Pilih Kategori Keahlian</h2>
+            
+            <div class="d-grid gap-3 col-md-8 mx-auto">
+                <a href="{% url 'membership:daftar_form' %}?kategori=Ahli Baru" class="btn btn-outline-primary btn-lg py-3 text-start d-flex align-items-center">
+                    <i class="bi bi-person-plus-fill fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-bold">Ahli Baru</div>
+                        <small class="text-secondary fw-normal" style="font-size: 0.85rem; line-height: 1.2;">Ahli baru mendaftar dan tiada anak yang sedang menuntut di MRSM/KM/KPM</small>
+                    </div>
+                </a>
+                <a href="{% url 'membership:daftar_form' %}?kategori=Ahli Semasa" class="btn btn-outline-primary btn-lg py-3 text-start d-flex align-items-center">
+                    <i class="bi bi-person-check-fill fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-bold">Ahli Semasa</div>
+                        <small class="text-secondary fw-normal" style="font-size: 0.85rem; line-height: 1.2;">Ahli dengan anak yang sedang menuntut di MRSM/KM/KPM</small>
+                    </div>
+                </a>
+                <a href="{% url 'membership:daftar_form' %}?kategori=Ahli Seumur Hidup" class="btn btn-outline-primary btn-lg py-3 text-start d-flex align-items-center">
+                    <i class="bi bi-infinity fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-bold">Ahli Seumur Hidup</div>
+                    </div>
+                </a>
+                <a href="{% url 'membership:daftar_form' %}?kategori=Guru" class="btn btn-outline-primary btn-lg py-3 text-start d-flex align-items-center">
+                    <i class="bi bi-mortarboard-fill fs-4 me-3"></i>
+                    <div>
+                        <div class="fw-bold">Guru</div>
+                    </div>
+                </a>
+            </div>
+            
+            <div class="mt-4 text-muted">
+                <small>Sila pilih kategori yang bersesuaian dengan status anda.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% extends 'base.html' %}
+{% block body_class %}page-home{% endblock %}
+{% block title %}Laman Utama | Portal Muafakat MARA{% endblock %}
+{% load static %}
+{% block content %}
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/style.css' %}">
+
+<!-- ========================= -->
+<!-- HERO SECTION -->
+<!-- ========================= -->
+<section class="hero d-flex align-items-center text-center text-white">
+  <div class="container">
+    <h1 class="fw-bold">BADAN PERMUAFAKATAN PENDIDIKAN MARA MALAYSIA</h1>
+    <p class="lead">Muafakat Membawa Berkat</p>
+
+    <div class="justify-content-center">
+          <a href="{% url 'membership:daftar_home' %}" class="btn btn-outline-primary rounded-pill px-3"> Daftar Ahli</a>
+          <a href="https://app.herepay.org/muafakat_mara" target="_blank" rel="noopener noreferrer" class="btn btn-danger rounded-pill px-3">Derma</a>   
+    </div>
+  </div>
+</section>
+
+<!-- ========================= -->
+<!-- ABOUT PREVIEW SECTION (split layout) -->
+<!-- ========================= -->
+<section class="about-preview py-5 bg-light">
+  <div class="container">
+    <div class="row align-items-center">
+      <!-- Left Text -->
+      <div class="col-lg-6">
+        <h2 class="fw-bold text-primary mb-3 text-black">Tentang Kami</h2>
+        <p class="mb-4">
+          Persatuan Muafakat MARA Malaysia berperanan sebagai jambatan antara ibu bapa, pelajar,
+          dan institusi MARA dalam memupuk kerjasama, sokongan komuniti, serta pembangunan pelajar MARA di seluruh negara.
+        </p>
+        <div class="row text-center mb-4">
+          <div class="col-4">
+            <i class="bi bi-eye text-danger fs-2"></i>
+            <h6 class="fw-bold mt-2">Visi</h6>
+          </div>
+          <div class="col-4">
+            <i class="bi bi-bullseye text-danger fs-2"></i>
+            <h6 class="fw-bold mt-2">Misi</h6>
+          </div>
+          <div class="col-4">
+            <i class="bi bi-heart text-danger fs-2"></i>
+            <h6 class="fw-bold mt-2">Nilai</h6>
+          </div>
+        </div>
+        <a href="#" class="btn btn-primary rounded-pill">Baca Selanjutnya</a>
+      </div>
+
+      <!-- Right Image -->
+      <!--<div class="col-lg-6 text-center">
+        <img src="{% static 'images/MARAPORTRAIT.jpg' %}" alt="Tentang Muafakat MARA" class="img-fluid rounded shadow-lg">
+      </div> -->
+    </div>
+  </div>
+</section>
+
+<!-- ========================= -->
+<!-- HIGHLIGHTS SECTION (2 columns) -->
+<!-- ========================= -->
+<!-- HIGHLIGHTS SECTION -->
+<section class="highlights py-5 bg-white">
+  <div class="container">
+    <div class="row align-items-center">
+      
+      
+  </div>
+</div>
+
+
+      <!-- Right: Event Details -->
+    <div class="container">
+      <div class="col-md-6">
+        <h2 class="fw-bold text-primary mb-3 text-black">Sorotan Acara</h2>
+        <p class="text-muted">Ikuti acara terkini dan aktiviti komuniti anjuran Muafakat MARA di seluruh negara.</p>
+        <ul class="list-unstyled mt-3">
+          <li class="mb-2"><i class="bi bi-calendar-event text-danger"></i> <strong>15 Nov:</strong> Program Keusahawanan Siswa</li>
+          <li class="mb-2"><i class="bi bi-calendar-event text-danger"></i> <strong>22 Nov:</strong> Hari Keluarga MARA</li>
+          <li class="mb-2"><i class="bi bi-calendar-event text-danger"></i> <strong>5 Dis:</strong> Bengkel Kepimpinan Ibu Bapa</li>
+        </ul>
+        <a href="#" class="btn btn-outline-primary rounded-pill mt-3">Lihat Semua Acara</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<!-- ========================= -->
+<!-- FEATURED PROGRAMMES (full-width carousel) -->
+<!-- ========================= -->
+<section class="featured-programmes text-white py-5" style="background-color:#00205B;">
+  <div class="container text-center">
+    <h2 class="fw-bold mb-4 text-white">Program Utama</h2>
+
+    <div id="programCarousel" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+
+        <div class="carousel-item active">
+          <div class="program-card mx-auto" style="max-width: 700px;">
+            <h4 class="fw-bold text-danger">Pendidikan MARA</h4>
+            <p>Memperkukuh kualiti pendidikan melalui penglibatan ibu bapa dan institusi MARA.</p>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <div class="program-card mx-auto" style="max-width: 700px;">
+            <h4 class="fw-bold text-danger">Tanggungjawab Sosial (CSR)</h4>
+            <p>Inisiatif kebajikan pelajar MARA melalui sokongan komuniti dan sumbangan derma.</p>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <div class="program-card mx-auto" style="max-width: 700px;">
+            <h4 class="fw-bold text-danger">Jalinan Ibu Bapa</h4>
+            <p>Mengeratkan hubungan antara ibu bapa dan pihak institusi MARA melalui program bersama.</p>
+          </div>
+        </div>
+
+        <div class="carousel-item">
+          <div class="program-card mx-auto" style="max-width: 700px;">
+            <h4 class="fw-bold text-danger">Kebajikan Pelajar</h4>
+            <p>Program kesejahteraan sosial dan akademik untuk pelajar MARA di seluruh negara.</p>
+          </div>
+        </div>
+      </div>
+
+      <button class="carousel-control-prev" type="button" data-bs-target="#programCarousel" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon"></span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#programCarousel" data-bs-slide="next">
+        <span class="carousel-control-next-icon"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+

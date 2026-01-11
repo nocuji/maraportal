@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  {% if status == 'ok' %}
+    <div class="alert alert-success">Emel anda telah disahkan.</div>
+  {% elif status == 'expired' %}
+    <div class="alert alert-warning">Pautan pengesahan telah tamat tempoh.</div>
+  {% elif status == 'invalid' %}
+    <div class="alert alert-danger">Pautan pengesahan tidak sah.</div>
+  {% elif status == 'not_found' %}
+    <div class="alert alert-danger">Pengguna tidak ditemui.</div>
+  {% endif %}
+  <a class="btn btn-primary" href="{% url 'login' %}">Teruskan ke Log Masuk</a>
+  </div>
+{% endblock %}

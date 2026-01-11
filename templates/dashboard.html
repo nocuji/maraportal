@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-4">
+  <h2 class="mb-3">Papan Pemuka</h2>
+  <div class="mb-3">
+    <a class="btn btn-outline-secondary" href="{% url 'export_members_csv' %}">Eksport CSV</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-striped">
+      <thead>
+        <tr>
+          <th>Tarikh</th>
+          <th>Nama</th>
+          <th>No. KP</th>
+          <th>Cawangan</th>
+          <th>Emel</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in applications %}
+        <tr>
+          <td>{{ a.created_at|date:"d/m/Y H:i" }}</td>
+          <td>{{ a.full_name }}</td>
+          <td>{{ a.ic_no }}</td>
+          <td>{{ a.branch_name }}</td>
+          <td>{{ a.email }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="5" class="text-center">Tiada data.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

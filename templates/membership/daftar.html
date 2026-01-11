@@ -1,0 +1,751 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Daftar Ahli | Muafakat MARA{% endblock %}
+
+{% block content %}
+
+<!-- Intl Tel Input CSS -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/css/intlTelInput.css">
+<style>
+  .iti { width: 100%; display: block; }
+  
+  /* Custom Toggle Style */
+  .proxy-toggle-card {
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+  }
+  .proxy-toggle-card:hover {
+    border-color: #dee2e6;
+    background-color: #f8f9fa;
+  }
+  .proxy-toggle-card.active {
+    border-color: #0d6efd;
+    background-color: #f0f7ff;
+  }
+
+  /* Scale up the switch/checkbox */
+  .form-switch-lg .form-check-input {
+    transform: scale(1.5); /* Increase size by 50% */
+    margin-left: -2.5em;   /* Adjust alignment because scale transforms from center by default */
+    cursor: pointer;
+  }
+</style>
+
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-10">
+      <h1 class="h3 mb-1 mt-4 fw-bold">
+        Keahlian Muafakat MARA Malaysia
+        {% if request.GET.kategori %}
+        <span class="badge rounded-pill border border-primary text-primary bg-transparent align-items-end ms-2" style="font-weight: normal; font-size: 0.45em !important; transform: translateY(-4px);">
+          {{ request.GET.kategori }}
+        </span>
+        {% endif %}
+      </h1>
+      <p class="text-muted">Sila lengkapkan maklumat di bawah.</p>
+    </div>
+  </div>
+
+
+  <form method="post">
+    {% csrf_token %}
+    
+    <!-- ERROR SUMMARY -->
+    {% if form.errors or child_formset.total_error_count %}
+      <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <h4 class="alert-heading"><i class="bi bi-exclamation-triangle-fill me-2"></i>Terdapat Ralat pada Borang</h4>
+        <p>Sila semak ralat berikut:</p>
+        
+        <!-- Main Form Errors -->
+        {% if form.errors %}
+            <ul class="mb-2">
+                {% for field in form %}
+                    {% if field.errors %}
+                        <li><strong>{{ field.label }}:</strong> {{ field.errors|striptags }}</li>
+                    {% endif %}
+                {% endfor %}
+                {% if form.non_field_errors %}
+                    <li>{{ form.non_field_errors|striptags }}</li>
+                {% endif %}
+            </ul>
+        {% endif %}
+
+        <!-- Child Formset Errors -->
+        {% if child_formset.total_error_count %}
+            <h6 class="fw-bold mt-2">Maklumat Anak:</h6>
+            <ul class="mb-0">
+                {% if child_formset.non_form_errors %}
+                    <li>{{ child_formset.non_form_errors|striptags }}</li>
+                {% endif %}
+                {% for cform in child_formset %}
+                    {% for field in cform %}
+                        {% if field.errors %}
+                            <li><strong>Anak {{ forloop.parentloop.counter }} ({{ field.label }}):</strong> {{ field.errors|striptags }}</li>
+                        {% endif %}
+                    {% endfor %}
+                    {% if cform.non_field_errors %}
+                        <li><strong>Anak {{ forloop.counter }}:</strong> {{ cform.non_field_errors|striptags }}</li>
+                    {% endif %}
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endif %}
+
+    {{ form.category }}
+
+    <!-- STEP 1: Maklumat Pemohon -->
+    <div class="form-step {% if active_step != 1 %}d-none{% endif %}" id="step-1">
+     <div class="row justify-content-center">
+       <div class="col-lg-10">
+          <h2 class="h5 mt-4 mb-3 fw-bold">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="" xmlns="http://www.w3.org/2000/svg">
+              <g id="Icon/user">
+                <g id="Vector">
+                  <path
+                    d="M10 9.25C11.7949 9.25 13.25 7.79493 13.25 6C13.25 4.20507 11.7949 2.75 10 2.75C8.20508 2.75 6.75 4.20507 6.75 6C6.75 7.79493 8.20508 9.25 10 9.25Z"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                  <path
+                    d="M4.8475 17.25H15.1525C16.2944 17.25 17.174 16.2681 16.6408 15.2584C15.8563 13.7731 14.068 12 10 12C5.93201 12 4.14367 13.7731 3.35924 15.2584C2.82597 16.2681 3.70558 17.25 4.8475 17.25Z"
+                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+                </g>
+              </g>
+            </svg>
+            <span style="text-decoration: underline; text-decoration-color: #12439f;">
+              Maklumat Ahli
+            </span>
+          </h2>
+
+         <div class="row g-3">
+            <!-- Row 1: Branch Info -->
+            <div class="col-md-3">
+              {{ form.branch_type.label_tag }} {{ form.branch_type }}
+              {% if form.branch_type.errors %}<div class="text-danger small mt-1">{{ form.branch_type.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-5">
+              {{ form.branch_name.label_tag }} {{ form.branch_name }}
+              {% if form.branch_name.errors %}<div class="text-danger small mt-1">{{ form.branch_name.errors|striptags }}</div>{% endif %}
+            </div>
+
+            <!-- Row 2: Name & IC & Relationship -->
+            <div class="col-md-5 mt-5">
+              {{ form.full_name.label_tag }} {{ form.full_name }}
+              {% if form.full_name.errors %}<div class="text-danger small mt-1">{{ form.full_name.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-4 mt-5">
+              <label>No. KP (Baru):</label>
+              <div class="d-flex align-items-center gap-2">
+                <div style="width: 30%;">{{ form.ic_part1 }}</div>
+                <span>-</span>
+                <div style="width: 20%;">{{ form.ic_part2 }}</div>
+                <span>-</span>
+                <div style="width: 30%;">{{ form.ic_part3 }}</div>
+              </div>
+              {% if form.ic_part1.errors or form.ic_part2.errors or form.ic_part3.errors %}
+                <div class="text-danger small mt-1">Sila isi No. KP (6-2-4)</div>
+              {% endif %}
+            </div>
+            <div class="col-md-3 mt-5">
+              {{ form.relationship_with_student.label_tag }} {{ form.relationship_with_student }}
+              {% if form.relationship_with_student.errors %}<div class="text-danger small mt-1">{{ form.relationship_with_student.errors|striptags }}</div>{% endif %}
+            </div>
+
+            <!-- Row 3: Gender & Status -->
+            <div class="col-md-4">
+              {{ form.gender.label_tag }} {{ form.gender }}
+              {% if form.gender.errors %}<div class="text-danger small mt-1">{{ form.gender.errors|striptags }}</div>{% endif %}
+            </div>
+            <div class="col-md-4">
+              {{ form.marital_status.label_tag }} {{ form.marital_status }}
+              {% if form.marital_status.errors %}<div class="text-danger small mt-1">{{ form.marital_status.errors|striptags }}</div>{% endif %}
+            </div>
+
+            <!-- Row 4: Race & DOB & State of Birth -->
+            <div class="col-md-4">{{ form.race.label_tag }} {{ form.race }}</div>
+            <div class="col-md-4">
+              <label>Tarikh Lahir:</label>
+              <div class="d-flex gap-2">
+                {{ form.birth_date }}
+              </div>
+            </div>
+            <div class="col-md-4">
+              {{ form.state_of_birth.label_tag }} {{ form.state_of_birth }}
+              {% if form.state_of_birth.errors %}<div class="text-danger small mt-1">{{ form.state_of_birth.errors|striptags }}</div>{% endif %}
+            </div>
+
+            <!-- Row 5: Mobile & Email -->
+            <div class="col-md-4">{{ form.phone_mobile.label_tag }} {{ form.phone_mobile }}</div>
+            <div class="col-md-4">{{ form.email.label_tag }} {{ form.email }}</div>
+
+            <!-- Row 6: Address & Home Phone -->
+            <div class="col-md-7">
+              <label class="form-label">Alamat Tetap:</label>
+              <div class="mb-2">
+                {{ form.address_line1 }}
+                {% if form.address_line1.errors %}<div class="text-danger small">{{ form.address_line1.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="mb-2">
+                {{ form.address_line2 }}
+                {% if form.address_line2.errors %}<div class="text-danger small">{{ form.address_line2.errors|striptags }}</div>{% endif %}
+              </div>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  {{ form.postcode }}
+                  {% if form.postcode.errors %}<div class="text-danger small">{{ form.postcode.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                  {{ form.city }}
+                  {% if form.city.errors %}<div class="text-danger small">{{ form.city.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                  {{ form.state }}
+                  {% if form.state.errors %}<div class="text-danger small">{{ form.state.errors|striptags }}</div>{% endif %}
+                </div>
+              </div>
+            </div>
+            <div class="col-md-5">{{ form.phone_home.label_tag }} {{ form.phone_home }}</div>
+
+            <!-- Row 7: Occupation & Office Phone -->
+            <div class="col-md-7">{{ form.occupation_status.label_tag }} {{ form.occupation_status }}</div>
+            <div class="col-md-5">{{ form.phone_office.label_tag }} {{ form.phone_office }}</div>
+         </div>
+
+         <button type="button" color=#00205B class="btn btn-primary rounded-pill mt-5 mb-5"
+          onclick="nextStep(2)">Seterusnya</button>
+       </div>
+     </div>
+    </div>
+    
+    
+
+
+    <div class="form-step {% if active_step != 2 %}d-none{% endif %}" id="step-2">
+     <div class="row justify-content-center">
+       <div class="col-lg-10">
+          <!-- Section Header -->
+          <h2 class="h5 mt-4 mb-3 fw-bold">
+            <i class="bi bi-people-fill me-2;"></i>
+            <span style="text-decoration: underline; text-decoration-color: #12439f;">
+              Maklumat Anak 
+            </span>
+          </h2>
+
+          <!-- Child Formset -->
+          {{ child_formset.management_form }}
+
+
+          <div id="children-area">
+            {% for child_form in child_formset %}
+            <div class="row gy-2 gx-3 mb-3 child-row align-items-end">
+               <div class="col-md-6">
+                 <label class="form-label">Nama Anak <span class="child-index"></span>:</label>
+                 {{ child_form.name }}
+               </div>
+               <div class="col-md-6">
+                <label class="form-label">No Pelajar:</label>
+                 {{ child_form.child_maktab_no }}
+               </div>
+               <div class="col-md-3">
+                <label class="form-label">Jenis Cawangan:</label>
+                 
+                 {{ child_form.child_branch_type }}
+               </div>
+               <div class="col-md-4">
+                <label class="form-label">Nama MRSM/KM/KPM:</label>
+                 
+                 {{ child_form.child_branch_name }}
+               </div>
+               <div class="col-md-3">
+                 {{ child_form.level.label_tag }}
+                 {{ child_form.level }}
+               </div>
+               <div class="col-md-2">
+                 {% if not forloop.first %}
+                 <button type="button" class="btn btn-outline-danger btn-sm w-100 remove-child">
+                   <i class="bi bi-x-circle me-1"></i> Buang
+                 </button>
+                 {% endif %}
+               </div>
+            </div>
+            <hr class="d-md-none my-4 text-muted"> <!-- Separator for mobile only if needed, or just let them stack -->
+            {% endfor %}
+          </div>
+
+          <template id="empty-child-template">
+            <div class="row gy-2 gx-3 mb-3 child-row align-items-end">
+               <div class="col-md-6">
+                 <label class="form-label">Nama Anak <span class="child-index"></span>:</label>
+                 {{ child_formset.empty_form.name }}
+               </div>
+               <div class="col-md-6">
+                 <label class="form-label">No Pelajar:</label>
+                 {{ child_formset.empty_form.child_maktab_no }}
+               </div>
+               <div class="col-md-3">
+                 <label class="form-label">Jenis Cawangan:</label>
+                 {{ child_formset.empty_form.child_branch_type }}
+               </div>
+               <div class="col-md-4">
+                 <label class="form-label">Nama MRSM/KM/KPM:</label>
+                 {{ child_formset.empty_form.child_branch_name }}
+               </div>
+               <div class="col-md-3">
+                 {{ child_formset.empty_form.level.label_tag }}
+                 {{ child_formset.empty_form.level }}
+               </div>
+               <div class="col-md-2">
+                 <button type="button" class="btn btn-outline-danger btn-sm w-100 remove-child">
+                   <i class="bi bi-x-circle me-1"></i> Buang
+                 </button>
+               </div>
+            </div>
+          </template>
+
+          <!-- Add Child Button -->
+          <button type="button" id="add-child" class="btn rounded-pill btn-sm mb-5"
+            style="background-color:#ffffff; color:#001A57; border-color: #001A57;">
+            <i class="bi bi-plus-circle me-1"></i> Tambah Anak
+          </button>
+
+          <!-- Improved Proxy Toggle -->
+          <div class="card mb-4 proxy-toggle-card" id="proxy-card-container">
+            <div class="card-body d-flex align-items-center justify-content-between p-4">
+              <div>
+                <h5 class="card-title fw-bold mb-1">
+                  <i class="bi bi-person-fill-add me-2 text-primary"></i>
+                  Adakah anda mempunyai proksi?
+                </h5>
+                <p class="card-text text-muted small mb-0">
+                  Sila tandakan jika anda ingin melantik proksi (waris/pasangan) untuk urusan keahlian.
+                </p>
+              </div>
+              <div class="form-check form-switch form-switch-lg">
+                {{ form.has_proxy }}
+              </div>
+            </div>
+          </div>
+
+
+          <!-- Proxy Section Container -->
+          <div id="proxy-section">
+             <div class="row g-3">
+                <!-- Row 1: Name, IC, Relationship -->
+                <div class="col-md-4">
+                  {{ form.proxy_name.label_tag }} {{ form.proxy_name }}
+                  {% if form.proxy_name.errors %}<div class="text-danger small mt-1">{{ form.proxy_name.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                  <label>No. KP (Proksi)</label>
+                  <div class="d-flex align-items-center gap-2">
+                    <div style="width: 30%;">{{ form.proxy_ic_part1 }}</div>
+                    <span>-</span>
+                    <div style="width: 20%;">{{ form.proxy_ic_part2 }}</div>
+                    <span>-</span>
+                    <div style="width: 30%;">{{ form.proxy_ic_part3 }}</div>
+                  </div>
+                  {% if form.proxy_ic_part1.errors or form.proxy_ic_part2.errors or form.proxy_ic_part3.errors %}
+                    <div class="text-danger small mt-1">Sila isi No. KP (6-2-4)</div>
+                  {% endif %}
+                </div>
+                <div class="col-md-4">
+                  {{ form.proxy_relationship.label_tag }} {{ form.proxy_relationship }}
+                  {% if form.proxy_relationship.errors %}<div class="text-danger small mt-1">{{ form.proxy_relationship.errors|striptags }}</div>{% endif %}
+                </div>
+
+                <!-- Row 2: Birth Date, Gender, Race -->
+                <div class="col-md-4">
+                  {{ form.proxy_birth_date.label_tag }}
+                  <div class="d-flex gap-1">
+                     {{ form.proxy_birth_date }}
+                  </div>
+                   {% if form.proxy_birth_date.errors %}<div class="text-danger small mt-1">{{ form.proxy_birth_date.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                  {{ form.proxy_gender.label_tag }} {{ form.proxy_gender }}
+                  {% if form.proxy_gender.errors %}<div class="text-danger small mt-1">{{ form.proxy_gender.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                  {{ form.proxy_race.label_tag }} {{ form.proxy_race }}
+                  {% if form.proxy_race.errors %}<div class="text-danger small mt-1">{{ form.proxy_race.errors|striptags }}</div>{% endif %}
+                </div>
+
+                <!-- Row 3: HP, Email -->
+                <div class="col-md-6">
+                  {{ form.proxy_phone.label_tag }} {{ form.proxy_phone }}
+                  {% if form.proxy_phone.errors %}<div class="text-danger small mt-1">{{ form.proxy_phone.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-6">
+                  {{ form.proxy_email.label_tag }} {{ form.proxy_email }}
+                  {% if form.proxy_email.errors %}<div class="text-danger small mt-1">{{ form.proxy_email.errors|striptags }}</div>{% endif %}
+                </div>
+
+                <!-- Row 4: Address -->
+                <div class="col-12">
+                   <div class="d-flex justify-content-between align-items-center mb-2">
+                    <label class="form-label mb-0">Alamat Proksi</label>
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" id="copy-address">
+                      <label class="form-check-label small" for="copy-address">
+                        Sama seperti ahli
+                      </label>
+                    </div>
+                  </div>
+                  <div class="mb-2">
+                    {{ form.proxy_address_line1 }}
+                    {% if form.proxy_address_line1.errors %}<div class="text-danger small">{{ form.proxy_address_line1.errors|striptags }}</div>{% endif %}
+                  </div>
+                  <div class="mb-2">
+                    {{ form.proxy_address_line2 }}
+                    {% if form.proxy_address_line2.errors %}<div class="text-danger small">{{ form.proxy_address_line2.errors|striptags }}</div>{% endif %}
+                  </div>
+                  <div class="row g-2">
+                    <div class="col-md-4">
+                      {{ form.proxy_postcode }}
+                      {% if form.proxy_postcode.errors %}<div class="text-danger small">{{ form.proxy_postcode.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                      {{ form.proxy_city }}
+                      {% if form.proxy_city.errors %}<div class="text-danger small">{{ form.proxy_city.errors|striptags }}</div>{% endif %}
+                    </div>
+                    <div class="col-md-4">
+                      {{ form.proxy_state }}
+                      {% if form.proxy_state.errors %}<div class="text-danger small">{{ form.proxy_state.errors|striptags }}</div>{% endif %}
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Row 5: Home Phone, Occupation, Office Phone -->
+                <div class="col-md-4">
+                   {{ form.proxy_phone_home.label_tag }} {{ form.proxy_phone_home }}
+                   {% if form.proxy_phone_home.errors %}<div class="text-danger small mt-1">{{ form.proxy_phone_home.errors|striptags }}</div>{% endif %}
+                </div>
+                <div class="col-md-4">
+                  {{ form.proxy_occupation_status.label_tag }} {{ form.proxy_occupation_status }}
+                  {% if form.proxy_occupation_status.errors %}<div class="text-danger small mt-1">{{ form.proxy_occupation_status.errors|striptags }}</div>{% endif %}
+                </div>
+                 <div class="col-md-4">
+                  {{ form.proxy_phone_office.label_tag }} {{ form.proxy_phone_office }}
+                  {% if form.proxy_phone_office.errors %}<div class="text-danger small mt-1">{{ form.proxy_phone_office.errors|striptags }}</div>{% endif %}
+                </div>
+             </div>
+          </div>
+
+          <!-- Navigation Buttons -->
+          <!-- Consent block before submit -->
+          <div class="mt-5">
+            <div class="p-3 border rounded" style="background-color:#f8f9fa;">
+              <p class="mb-3" style="font-size:0.95rem;">
+                Dengan ini saya mengemukakan permohonan untuk mendaftar sebagai ahli. Saya memperakui bahawa semua maklumat yang
+                tercatit di atas adalah benar dan betul dan mengesahkan bahawa saya telah membaca, memahami dan bersetuju untuk mematuhi
+                sepenuhnya semua peruntukan yang termaktub di dalam PERLEMBAGAAN MUAFAKAT.
+              </p>
+              <div class="form-check">
+                {{ form.consent }}
+                <label class="form-check-label fw-bold" for="id_consent">Saya bersetuju dan mengesahkan</label>
+              </div>
+              {% if form.consent.errors %}
+              <div class="text-danger small mt-1">{{ form.consent.errors|striptags }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <button type="button" class="btn btn-secondary mt-5 mb-5" onclick="nextStep(1)">
+            Kembali
+          </button>
+
+          <button type="submit" class="btn btn-danger mt-5 mb-5">
+            Hantar Permohonan
+          </button>
+       </div>
+     </div>
+    </div>
+
+
+
+  </form>
+</div>
+
+<script>
+  function nextStep(step) {
+    document.querySelectorAll('.form-step').forEach(div => div.classList.add('d-none'));
+    document.getElementById("step-" + step).classList.remove('d-none');
+  }
+</script>
+<script>
+  document.getElementById("add-child").addEventListener("click", function () {
+    const list = document.getElementById("children-area");
+    // Find management form input robustly by name suffix
+    const totalFormsInput = document.querySelector('input[name$="-TOTAL_FORMS"]');
+    if (!totalFormsInput) return; // safety guard if management form missing
+    const currentCount = parseInt(totalFormsInput.value, 10);
+
+    const tmpl = document.getElementById("empty-child-template").innerHTML.replace(/__prefix__/g, currentCount);
+    const wrapper = document.createElement("div");
+    wrapper.innerHTML = tmpl.trim();
+
+    list.appendChild(wrapper.firstElementChild);
+    totalFormsInput.value = currentCount + 1;
+    refreshRemoveButtons();
+    refreshChildIndices();
+  });
+
+  document.addEventListener("click", function (e) {
+    const removeBtn = e.target.closest(".remove-child");
+    if (removeBtn) {
+      const rows = document.querySelectorAll('#children-area .child-row');
+      if (rows.length <= 1) return; // keep at least one child
+      const row = removeBtn.closest(".child-row");
+      if (row) row.remove();
+      refreshRemoveButtons();
+      refreshChildIndices();
+    }
+  });
+
+  function refreshRemoveButtons() {
+    const rows = document.querySelectorAll('#children-area .child-row');
+    rows.forEach((row, idx) => {
+      const btn = row.querySelector('.remove-child');
+      if (!btn) return;
+      btn.classList.toggle('d-none', idx === 0);
+    });
+  }
+  function refreshChildIndices() {
+    const rows = document.querySelectorAll('#children-area .child-row');
+    rows.forEach((row, idx) => {
+      const span = row.querySelector('.child-index');
+      if (span) span.textContent = String(idx + 1);
+    });
+  }
+
+  // Initialize button visibility on first render
+  document.addEventListener('DOMContentLoaded', function () {
+    refreshRemoveButtons();
+    refreshChildIndices();
+  });
+</script>
+<script>
+  // Dependent dropdown: populate branch_name based on branch_type
+  function populateBranchNames(jenis, targetSelect) {
+    if (!targetSelect) return;
+    // Reset options
+    targetSelect.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Pilih nama cawangan';
+    targetSelect.appendChild(placeholder);
+    if (!jenis) {
+      return;
+    }
+    fetch(`/daftar/api/branches/?jenis=${encodeURIComponent(jenis)}`)
+      .then(res => res.json())
+      .then(data => {
+        const list = Array.isArray(data.branches) ? data.branches : [];
+        list.forEach(nm => {
+          const opt = document.createElement('option');
+          opt.value = nm;
+          opt.textContent = nm;
+          targetSelect.appendChild(opt);
+        });
+      })
+      .catch(() => {
+        // silently ignore errors; user can type a name if needed
+      });
+  }
+
+  document.addEventListener('DOMContentLoaded', function () {
+    // Main applicant branch logic
+    const typeSelect = document.getElementById('id_branch_type');
+    const nameSelect = document.getElementById('id_branch_name');
+    if (typeSelect && nameSelect) {
+      // initial populate if a type is preselected
+      populateBranchNames(typeSelect.value, nameSelect);
+      typeSelect.addEventListener('change', function () {
+        populateBranchNames(this.value, nameSelect);
+        nameSelect.value = '';
+      });
+    }
+
+    // Child branch logic (Event Delegation)
+    document.getElementById('children-area').addEventListener('change', function(e) {
+       if (e.target && e.target.classList.contains('child-branch-type')) {
+           const row = e.target.closest('.child-row');
+           const childNameSelect = row.querySelector('.child-branch-name');
+           populateBranchNames(e.target.value, childNameSelect);
+       }
+    });
+
+    // Initial population for existing children (if any)
+    document.querySelectorAll('.child-branch-type').forEach(select => {
+        const row = select.closest('.child-row');
+        const childNameSelect = row.querySelector('.child-branch-name');
+        if (select.value) {
+            populateBranchNames(select.value, childNameSelect);
+        }
+    });
+  });
+</script>
+<script>
+  document.addEventListener("input", function (e) {
+    if (e.target.id === "id_ic_part1" && e.target.value.length === 6) {
+      document.getElementById("id_ic_part2").focus();
+    }
+    if (e.target.id === "id_ic_part2" && e.target.value.length === 2) {
+      document.getElementById("id_ic_part3").focus();
+    }
+    if (e.target.id === "id_proxy_ic_part1" && e.target.value.length === 6) {
+      const el = document.getElementById("id_proxy_ic_part2");
+      if (el) el.focus();
+    }
+    if (e.target.id === "id_proxy_ic_part2" && e.target.value.length === 2) {
+      const el = document.getElementById("id_proxy_ic_part3");
+      if (el) el.focus();
+    }
+  });
+</script>
+<script>
+  document.getElementById("id_ic_part1").addEventListener("input", function () {
+    let v = this.value;
+    if (v.length === 6) {
+      let yy = v.substring(0, 2);
+      // Normalize month/day to non-zero-padded values to match SelectDateWidget
+      let mm = parseInt(v.substring(2, 4), 10);
+      let dd = parseInt(v.substring(4, 6), 10);
+
+      let century = (yy <= new Date().getFullYear() % 100) ? 2000 : 1900;
+      let year = century + parseInt(yy);
+
+      document.getElementById("id_birth_date_month").value = String(mm);
+      document.getElementById("id_birth_date_day").value = String(dd);
+      document.getElementById("id_birth_date_year").value = year;
+    }
+  });
+</script>
+
+
+
+
+
+<!-- Intl Tel Input JS -->
+<script src="https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/intlTelInput.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", function() {
+    const phoneFields = [
+      "id_phone_mobile", "id_phone_home", "id_phone_office",
+      "id_proxy_phone", "id_proxy_phone_home", "id_proxy_phone_office"
+    ];
+
+    const form = document.querySelector('form');
+
+    phoneFields.forEach(function(id) {
+      const input = document.getElementById(id);
+      if (input) {
+        // Initialize plugin
+        const iti = window.intlTelInput(input, {
+          initialCountry: "my",
+          separateDialCode: true,
+          utilsScript: "https://cdn.jsdelivr.net/npm/intl-tel-input@18.2.1/build/js/utils.js",
+        });
+
+        // Store instance
+        input.iti = iti;
+
+        // Restrict input to digits only (prevent dashes)
+        input.addEventListener('input', function() {
+           // Remove any non-digit characters
+           this.value = this.value.replace(/\D/g, '');
+        });
+      }
+    });
+
+    if (form) {
+      form.addEventListener('submit', function(e) {
+        phoneFields.forEach(function(id) {
+          const input = document.getElementById(id);
+          if (input && input.iti) {
+             // Get the full number (e.g., +60123456789)
+             // If valid, use it. If not, try to use what we have but formatted?
+             // isValidNumber() is strict.
+             // getNumber() returns the E.164 format including country code.
+             // If the input is empty, getNumber might return empty.
+             if (input.value.trim()) {
+                 input.value = input.iti.getNumber();
+             }
+          }
+        });
+      });
+    }
+  });
+
+  // Proxy Section Toggle Logic
+  document.addEventListener('DOMContentLoaded', function() {
+    const hasProxyCheckbox = document.getElementById('id_has_proxy');
+    const proxySection = document.getElementById('proxy-section');
+    const proxyCard = document.getElementById('proxy-card-container');
+    
+    function toggleProxySection() {
+      const inputs = proxySection.querySelectorAll('input, select, textarea, button');
+      
+      if (hasProxyCheckbox.checked) {
+        // Enable
+        proxySection.style.opacity = '1';
+        proxySection.style.pointerEvents = 'auto';
+        inputs.forEach(el => el.disabled = false);
+        proxyCard.classList.add('active');
+      } else {
+        // Disable (Grey out)
+        proxySection.style.opacity = '0.5';
+        proxySection.style.pointerEvents = 'none';
+        inputs.forEach(el => el.disabled = true);
+        proxyCard.classList.remove('active');
+      }
+    }
+    
+    if (hasProxyCheckbox) {
+      hasProxyCheckbox.addEventListener('change', toggleProxySection);
+      // Initialize state
+      toggleProxySection();
+    }
+  });
+
+  // Copy Address Logic
+  document.addEventListener('DOMContentLoaded', function() {
+    const copyAddressCheckbox = document.getElementById('copy-address');
+    
+    if (copyAddressCheckbox) {
+      copyAddressCheckbox.addEventListener('change', function() {
+        if (this.checked) {
+          // Source fields (Member)
+          const addr1 = document.getElementById('id_address_line1').value;
+          const addr2 = document.getElementById('id_address_line2').value;
+          const postcode = document.getElementById('id_postcode').value;
+          const city = document.getElementById('id_city').value;
+          const state = document.getElementById('id_state').value;
+          
+          // Target fields (Proxy)
+          document.getElementById('id_proxy_address_line1').value = addr1;
+          document.getElementById('id_proxy_address_line2').value = addr2;
+          document.getElementById('id_proxy_postcode').value = postcode;
+          document.getElementById('id_proxy_city').value = city;
+          document.getElementById('id_proxy_state').value = state;
+        }
+      });
+    }
+  });
+
+  // Auto-scroll to error
+  document.addEventListener("DOMContentLoaded", function() {
+    const errorAlert = document.querySelector('.alert-danger');
+    const firstError = document.querySelector('.text-danger'); // Field errors use this class
+
+    if (errorAlert) {
+        errorAlert.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else if (firstError) {
+        firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+</script>
+
+{% endblock %}
